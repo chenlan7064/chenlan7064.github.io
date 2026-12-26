@@ -1,25 +1,47 @@
 ---
-title: '同样四份文档，为什么安装包清单排进了前三？'
+title: "SQLite FTS5 中的版本过滤与 BM25 排序"
 date: 2026-12-26T16:38:01+08:00
-tags: [评测实验, SQLite, BM25]
-categories: 检索与评测
-sticky: true
-description: '先检索再过滤，还是先过滤再建索引？两种做法留下的文档相同，计算相关性时用到的数据却不同。'
+updated: 2026-12-26T19:52:49+08:00
+categories: 技术笔记
+published: true
 ---
 
-Django 5.2 支持 CPython 3.13 吗？数据库驱动 psycopg2 2.9.10 有对应的安装包吗？要答全这两个问题，得同时找到框架的 Python 支持表和驱动的安装包清单。
+在一组按版本检索的文档里，安装包清单排在第四，查询只取三条。把同版本的文档单独建成索引后，清单升到了第一。把样本缩到六行，仍能复现这个次序变化。
 
-按版本筛过一遍，68 份文档只剩 4 份。如果只读前三条，恰好可能漏掉一份关键材料。
+下面的例子只保留两个检索词。每行都是两个英文单词，匹配词各出现一次，排除了文档长度和词频的干扰。
 
-| 检索顺序 | 第 1 名 | 第 2 名 | 第 3 名 |
-| --- | --- | --- | --- |
-| 全库打分，再过滤 | 数据库要求 | 发布说明 | Python 支持表 |
-| 先过滤，再建索引打分 | 安装包清单 | Python 支持表 | 数据库要求 |
+```python
+import sqlite3
 
-两次都用 SQLite 的全文检索模块 FTS5。它用 [BM25](https://www.sqlite.org/fts5.html#the_bm25_function) 计算相关性，既看词在当前文档里出现几次，也看整个索引中有多少文档包含这个词。过滤结果时，被排除的 64 份文档已经参与了打分。
+db = sqlite3.connect(":memory:")
+db.execute("CREATE VIRTUAL TABLE docs USING fts5(version UNINDEXED, body)")
+db.executemany("INSERT INTO docs VALUES (?, ?)", [
+    ("v2", "python install"),
+    ("v2", "psycopg install"),
+    ("v2", "python release"),
+    ("v1", "psycopg old"),
+    ("v1", "psycopg old"),
+    ("v1", "psycopg old"),
+])
+db.execute("CREATE VIRTUAL TABLE subset USING fts5(body)")
+db.execute("INSERT INTO subset SELECT body FROM docs WHERE version='v2'")
 
-在 16 道自拟题里，前三条找齐证据的题数从 12 道增至 14 道。代价也很直观。这批小索引建一次耗时中位数为 2.78 毫秒，查一次只要 0.18 毫秒。
+for table in ("docs", "subset"):
+    where = " AND version='v2'" if table == "docs" else ""
+    sql = f"""SELECT body, bm25({table}) FROM {table}
+              WHERE {table} MATCH ? {where}
+              ORDER BY 2, rowid"""
+    print(table, db.execute(sql, ("python OR psycopg",)).fetchall())
+```
 
-如果只剩四份材料，我会先试着多读一份。等候选集大到读不完、同一组版本又常被查询时，再考虑复用按版本建好的索引。
+Python 3.13.9，SQLite 3.51.0，分数保留六位小数。FTS5 的 [bm25()](https://www.sqlite.org/fts5.html#the_bm25_function) 按升序排列，数值越小越靠前。
 
-*数据来自 DocRoute 与 VersionPath 的本地对照实验，由 Codex 复验整理。*
+| 文档 | 全库中筛 v2 | 仅索引 v2 |
+|---|---:|---:|
+| python install | −0.587787 | −0.000001 |
+| psycopg install | −0.000001 | −0.510826 |
+| python release | −0.587787 | −0.000001 |
+
+全库六行，四行有 `psycopg`，两行有 `python`。到了 v2，前者只剩一行，后者仍有两行。稀有词换了，排在前面的文档也跟着换了。`WHERE` 限制了返回的行，计算词权重时用的仍是整张索引的统计量。
+
+回到最初的四份文档，我倾向于把第四份也交给后续核验。为四份材料另建索引，多出的维护成本很难抵过少读一份清单的收益。

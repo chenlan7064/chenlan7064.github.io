@@ -1,10 +1,11 @@
 ---
+published: false
 title: Hello World
 date: 2026-05-29T23:11:00
 updated: 2026-05-29T23:11:00
 tags:
   - '#Hexo使用'
-categories: '#入门'
+categories: 工具使用
 cover: https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/58999babab09c921b5c73b2ffb87affb.jpg
 description: ''
 sticky: false

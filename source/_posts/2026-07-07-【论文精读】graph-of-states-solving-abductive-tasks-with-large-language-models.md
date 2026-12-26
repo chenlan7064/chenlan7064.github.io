@@ -1,11 +1,12 @@
 ---
+published: false
 title: '【论文精读】Graph of States: Solving Abductive Tasks with Large Language Models'
 date: 2026-07-07T09:05
 updated: ''
-tags: [论文精读]
-categories: '#论文精读'
+tags: []
+categories: 论文阅读
 cover: ''
-description: '当新证据与原有解释冲突，推理过程怎样回到上一个状态？'
+description: ''
 sticky: false
 math: true
 mermaid: false

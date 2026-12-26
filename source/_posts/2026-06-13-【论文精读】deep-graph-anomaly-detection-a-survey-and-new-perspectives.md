@@ -1,11 +1,12 @@
 ---
+published: false
 title: '【论文精读】Deep graph anomaly detection: A survey and new perspectives'
 date: 2026-06-13T21:15:00
 updated: ''
-tags: [论文精读]
-categories: '#论文精读'
+tags: []
+categories: 论文阅读
 cover: ''
-description: '从邻居和社区的区别理解上下文异常与局部亲和力异常。'
+description: ''
 sticky: false
 math: false
 mermaid: false

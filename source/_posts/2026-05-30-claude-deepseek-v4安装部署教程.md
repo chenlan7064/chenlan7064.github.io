@@ -1,12 +1,13 @@
 ---
+published: false
 title: Claude+deepseek v4安装部署教程
 date: 2026-05-30T11:58:00
 updated: 2026-05-30T20:56:00
 tags:
   - '#VibeCoding'
-categories: '#入门'
+categories: 工具使用
 cover: https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/306e43a457d5294bd720e262d4841918.jpg
-description: '两种终端环境下的安装和模型配置，记录于 2026 年 5 月。'
+description: ''
 sticky: false
 ---
 
