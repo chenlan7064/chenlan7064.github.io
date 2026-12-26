@@ -2,10 +2,10 @@
 title: '【论文精读】Graph-of-Skills: Dependency-Aware Structural Retrieval for Massive Agent Skills'
 date: 2026-07-15T11:52
 updated: ''
-tags: []
-categories: ''
+tags: [论文精读]
+categories: 智能体与工具调用
 cover: ''
-description: ''
+description: '从 STL 的调用流程出发，看相似度检索为什么会漏掉前置技能。'
 sticky: false
 math: false
 mermaid: false

@@ -2,10 +2,10 @@
 title: '【论文精读】Graph Chain-of-Thought: Augmenting Large Language Models by Reasoning on Graphs'
 date: 2026-07-03T10:11
 updated: ''
-tags: []
+tags: [论文精读]
 categories: '#论文精读'
 cover: ''
-description: ''
+description: '通过 ResNet 和 MAE 的共同作者问题，跟踪每一步图查询。'
 sticky: false
 math: false
 mermaid: false

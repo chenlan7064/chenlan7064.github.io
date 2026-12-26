@@ -2,10 +2,10 @@
 title: '【论文精读】Revisiting Graph Contrastive Learning on Anomaly Detection: A Structural Imbalance Perspective'
 date: 2026-06-22T23:03
 updated: ''
-tags: []
+tags: [论文精读]
 categories: '#论文精读'
 cover: ''
-description: ''
+description: '讨论结构不平衡、邻居剪枝和尾部节点的视图构造。'
 sticky: false
 math: false
 mermaid: false

@@ -2,10 +2,10 @@
 title: 【论文精读】Global attribute-association pattern aggregation for graph fraud detection-mono
 date: 2026-06-17T10:50
 updated: ''
-tags: []
+tags: [论文精读]
 categories: '#论文精读'
 cover: ''
-description: ''
+description: '用年龄分箱的例子拆解属性与关联模式的聚合。'
 sticky: false
 math: false
 mermaid: false

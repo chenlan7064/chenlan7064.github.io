@@ -2,10 +2,10 @@
 title: 【论文精读】A Label-Free Heterophily-Guided Approach for Unsupervised Graph Fraud Detection
 date: 2026-06-22T13:37
 updated: ''
-tags: []
+tags: [论文精读]
 categories: '#论文精读'
 cover: ''
-description: ''
+description: '对照小样本与完整数据上的复现差异，梳理影响结果的因素。'
 sticky: false
 math: false
 mermaid: false

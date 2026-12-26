@@ -43,7 +43,7 @@ function organize(posts) {
   const main = []
   for (const [key,index,label,summary,first,second,series] of cards) {
     const p = find(key)
-    if (p) main.push({...p,key,topic:topics[mapping[index]],kind:index<=1?"论文精读":key==="线性回归中"?"原理推导":key==="Tron波场"?"排障复盘":"实用指南",label,summary,first,second,series,links:[]})
+    if (p) main.push({...p,key,topic:topics.find(t=>p.categories.includes(t))||topics[mapping[index]],kind:kinds.find(k=>(p.tags||[]).includes(k))||(index<=1?"论文精读":key==="线性回归中"?"原理推导":key==="Tron波场"?"排障复盘":"实用指南"),label,summary:p.description||summary,first,second,series,links:[]})
   }
   for (const [key,parent,label] of related) {
     const owner = main.find(p=>p.key===parent)
@@ -56,7 +56,8 @@ function organize(posts) {
     const old = p.categories.find(t=>Object.hasOwn(alias,t))
     const topic = topics.find(t=>p.categories.includes(t)) || topics[alias[old]] || '未分类'
     const kind = kinds.find(t=>(p.tags||[]).includes(t)) || '技术短记'
-    main.push({...p,topic,kind,label:p.title,summary:p.description,links:[]})
+    const featured=p.title==='同样四份文档，为什么排序变了？' ? {series:'SQLITE FTS5',first:'同样四份文档，',second:'为什么排序变了？'} : {}
+    main.push({...p,topic,kind,label:p.title,summary:p.description,links:[],...featured})
   }
   return main.sort((a,b)=>b.date.localeCompare(a.date))
 }

@@ -2,10 +2,10 @@
 title: '【论文精读】GADBench: Revisiting and Benchmarking Supervised Graph Anomaly Detection'
 date: 2026-06-05T08:58:00
 updated: ''
-tags: []
+tags: [论文精读]
 categories: '#论文精读'
 cover: ''
-description: ''
+description: '对比传统模型与图模型，记录显存限制下未能跑完的实验。'
 sticky: false
 math: false
 mermaid: false

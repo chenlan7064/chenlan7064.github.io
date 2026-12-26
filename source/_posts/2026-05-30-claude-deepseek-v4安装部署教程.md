@@ -6,7 +6,7 @@ tags:
   - '#VibeCoding'
 categories: '#入门'
 cover: https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/306e43a457d5294bd720e262d4841918.jpg
-description: ''
+description: '两种终端环境下的安装和模型配置，记录于 2026 年 5 月。'
 sticky: false
 ---
 

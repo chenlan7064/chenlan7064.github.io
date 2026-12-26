@@ -21,10 +21,10 @@ collections:
       - { label: "标题", name: "title", widget: "string" }
       - { label: "发布日期", name: "date", widget: "datetime" }
       - { label: "更新日期", name: "updated", widget: "datetime", required: false }
-      - { label: "标签", name: "tags", widget: "list", required: false }
-      - { label: "分类", name: "categories", widget: "string", required: false }
+      - { label: "标签", hint: "首页支持按原型演进、评测实验、排障复盘、论文精读、原理推导、实用指南、技术短记筛选。", name: "tags", widget: "list", required: false }
+      - { label: "分类", hint: "可填后端与可靠性、检索与评测、智能体与工具调用、图学习与风控、算法与机器学习、研发与写作。", name: "categories", widget: "string", required: false }
       - { label: "封面图", name: "cover", widget: "image", required: false }
-      - { label: "摘要", name: "description", widget: "text", required: false }
+      - { label: "摘要", hint: "首页会显示这段文字。用一两句交代具体问题和发现。", name: "description", widget: "text", required: false }
       - { label: "置顶", name: "sticky", widget: "boolean", required: false, default: false }
       - { label: "启用数学公式", name: "math", widget: "boolean", required: false, default: false }
       - { label: "启用Mermaid图表", name: "mermaid", widget: "boolean", required: false, default: false }
