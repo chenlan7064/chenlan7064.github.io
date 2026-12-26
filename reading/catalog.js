@@ -1,6 +1,9 @@
 'use strict'
 // Match titles, never rewrite source filenames, which are also old permalinks.
-const topics = ['图异常检测','图与智能体','机器学习','工程与工具','科研笔记']
+const topics = ['后端与可靠性','检索与评测','智能体与工具调用','图学习与风控','算法与机器学习','研发与写作']
+const mapping = [3,2,4,5,5]
+const alias = {'工程与工具':5,'科研笔记':5,'图异常检测':3,'图与智能体':2,'机器学习':4}
+const kinds = ['原型演进','评测实验','排障复盘','论文精读','原理推导','实用指南','技术短记']
 const cards = [
   ['Graph-of-Skills:',1,'Graph-of-Skills · 如何检索有依赖关系的技能','从 STL 的调用流程出发，看相似度检索为什么会漏掉前置技能。','技能库越来越大，','智能体如何找对工具？','GRAPH-OF-SKILLS'],
   ['GADBench:',0,'GADBench · 图异常检测基准与复现取舍','对比传统模型与图模型，记录显存限制下未能跑完的实验。','图模型一定更好吗？','重读异常检测基准','GADBENCH'],
@@ -40,7 +43,7 @@ function organize(posts) {
   const main = []
   for (const [key,index,label,summary,first,second,series] of cards) {
     const p = find(key)
-    if (p) main.push({...p,key,topic:topics[index],label,summary,first,second,series,links:[]})
+    if (p) main.push({...p,key,topic:topics[mapping[index]],kind:index<=1?"论文精读":key==="线性回归中"?"原理推导":key==="Tron波场"?"排障复盘":"实用指南",label,summary,first,second,series,links:[]})
   }
   for (const [key,parent,label] of related) {
     const owner = main.find(p=>p.key===parent)
@@ -50,9 +53,11 @@ function organize(posts) {
   }
   for (const p of posts) {
     if (used.has(p.href) || ['Hello World','【生涯规划】硕士三年整体时间线规划'].includes(p.title)) continue
-    const topic = topics.find(t=>p.categories.includes(t)) || '未分类'
-    main.push({...p,topic,label:p.title,summary:p.description,links:[]})
+    const old = p.categories.find(t=>Object.hasOwn(alias,t))
+    const topic = topics.find(t=>p.categories.includes(t)) || topics[alias[old]] || '未分类'
+    const kind = kinds.find(t=>(p.tags||[]).includes(t)) || '技术短记'
+    main.push({...p,topic,kind,label:p.title,summary:p.description,links:[]})
   }
   return main.sort((a,b)=>b.date.localeCompare(a.date))
 }
-module.exports = {topics,organize}
+module.exports = {topics,kinds,organize}
