@@ -18,6 +18,8 @@ for(const p of publicDocs)assert.ok(home.includes(p.title),p.title)
 for (const href of ['/',...groups.map(n=>'/'+n+'/'),...all]){
  const page=read(href)
  assert.ok(page.includes('class="sky"'),href)
+ for (const id of ['stardust','theme','spark']) assert.equal(page.split('id="'+id+'"').length,2,href)
+ assert.ok(page.includes('prefers-reduced-motion')&&page.includes('visibilitychange'),href)
  assert.ok(!page.includes('/assets/cover.svg'),href)
  assert.doesNotMatch(page,/<h1[^>]*>[^<]*？|互动实验|首页选读|同样四份文档/)
  for(const [,raw] of page.matchAll(/(?:href|src)="(\/[^"]*)"/g)){
