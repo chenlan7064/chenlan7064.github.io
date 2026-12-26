@@ -7,11 +7,19 @@ hexo.extend.filter.register('after_generate',function(){
  const css=fs.readFileSync(path.join(dir,'home.css'),'utf8')
  const base=this.config.url.replace(/\/$/,'')
  const posts=this.locals.get('posts').toArray().filter(p=>p.published!==false).map(p=>{
+  const calendar=p.raw?.match(/^date:\s*["']?(\d{4}-\d{2}-\d{2})/m)?.[1]
   const cats=p.categories.toArray().map(c=>c.name)
-  return {title:p.title,href:'/'+p.path.replace(/^\/+/,''),date:p.date.format('YYYY-MM-DD'),
+  return {title:p.title,href:'/'+p.path.replace(/^\/+/,''),date:calendar||p.date.clone().utcOffset(480).format('YYYY-MM-DD'),
    group:groups.find(([,name])=>cats.includes(name))?.[0]||'notes',
+   supplement:p.supplement===true,position:Number(p.position)||10000,
    content:p.content,description:p.description||'',sticky:p.sticky===true}
- }).sort((a,b)=>Number(b.sticky)-Number(a.sticky)||b.date.localeCompare(a.date))
+ }).sort((a,b)=>Number(a.supplement)-Number(b.supplement)||Number(b.sticky)-Number(a.sticky)||a.position-b.position||b.date.localeCompare(a.date)||a.href.localeCompare(b.href,'en'))
+ const ordered=groups.flatMap(([key])=>posts.filter(p=>p.group===key&&!p.supplement))
+ const link=p=>p&&({title:p.title,href:p.href})
+ for(const [index,p] of ordered.entries()){
+  p.previous=link(ordered[index-1])
+  p.next=link(ordered[index+1])
+ }
  for(const [key] of [[''],...groups])this.route.set((key?key+'/':'')+'index.html',list(posts,key,css,base))
  for(const p of posts){
   const html=this.execFilterSync('after_render:html',article(p,css,base),{context:this,args:[{}]})

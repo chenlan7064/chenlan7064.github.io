@@ -22,8 +22,10 @@ collections:
       - { label: "发布日期", name: "date", widget: "datetime" }
       - { label: "更新日期", name: "updated", widget: "datetime", required: false }
       - { label: "公开发布", name: "published", widget: "boolean", required: false, default: true, hint: "关闭后仍可编辑，读者页面不再显示此文。" }
-      - { label: "分类", name: "categories", widget: "select", options: ["工具使用", "技术笔记", "论文阅读"], default: "技术笔记", required: false }
+      - { label: "分类", name: "categories", widget: "select", options: ["工具使用", "机器学习", "图学习", "论文阅读", "技术笔记"], default: "机器学习", required: false }
       - { label: "标签", name: "tags", widget: "list", required: false }
+      - { label: "阅读顺序", name: "position", widget: "number", value_type: "int", min: 1, required: false, hint: "数值小的排在前面，留空按发布日期倒序。" }
+      - { label: "作为补充笔记", name: "supplement", widget: "boolean", default: false, required: false, hint: "勾选后收入本主题的折叠列表，原链接保持不变。" }
       - { label: "置顶", name: "sticky", widget: "boolean", required: false, default: false }
       - { label: "启用数学公式", name: "math", widget: "boolean", required: false, default: false }
       - { label: "启用Mermaid图表", name: "mermaid", widget: "boolean", required: false, default: false }

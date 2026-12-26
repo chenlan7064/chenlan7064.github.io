@@ -2,7 +2,8 @@
 title: "SQLite FTS5 中的版本过滤与 BM25 排序"
 date: 2026-12-26T16:38:01+08:00
 updated: 2026-12-26T19:52:49+08:00
-categories: 技术笔记
+categories: 工具使用
+supplement: true
 published: true
 ---
 

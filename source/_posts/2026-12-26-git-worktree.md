@@ -2,6 +2,7 @@
 title: 用 git worktree 对照上次提交，保留未提交的改动
 date: 2026-12-26T19:52:50+08:00
 categories: 工具使用
+supplement: true
 published: true
 ---
 

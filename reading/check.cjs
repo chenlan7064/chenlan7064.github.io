@@ -5,7 +5,7 @@ const root=path.resolve(__dirname,'../public')
 const read=href=>fs.readFileSync(path.join(root,decodeURIComponent(href),href.endsWith('/')?'index.html':''),'utf8')
 const rows=html=>[...html.matchAll(/class="row" href="([^"]+)"/g)].map(m=>m[1])
 const home=read('/'),all=rows(home)
-const groups=['notes','tools','papers']
+const groups=['tools','notes','graphs','papers']
 const topics=groups.flatMap(name=>rows(read('/'+name+'/')))
 assert.ok(all.length>0);assert.equal(new Set(all).size,all.length)
 assert.deepEqual(topics,all)
@@ -28,6 +28,13 @@ for (const href of ['/',...groups.map(n=>'/'+n+'/'),...all]){
  }
  if (all.includes(href))assert.ok(page.includes('<div class="md">'),href)
 }
+const mainPath=rows(home.replace(/<details[^>]*>[\s\S]*?<\/details>/g,''))
+for (const [i,href] of mainPath.entries()){
+ const links=read(href).match(/<div class="chain">([\s\S]*?)<\/div>/)
+ const actual=Array.from((links?.[1]||'').matchAll(/href="([^"]+)"/g),m=>m[1])
+ assert.deepEqual(actual,[mainPath[i-1],mainPath[i+1]].filter(Boolean),href)
+}
 const cms=yaml.load(read('/admin/config.yml')).collections.find(c=>c.name==='posts')
 assert.ok(cms.fields.find(f=>f.name==='published'&&f.widget==='boolean'))
+assert.ok(cms.fields.some(f=>f.name==='position')&&cms.fields.some(f=>f.name==='supplement'))
 console.log(all.length,'public posts,',documents.length-all.length,'unpublished. Index, groups, media and CMS verified.')
