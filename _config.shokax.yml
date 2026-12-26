@@ -37,10 +37,10 @@ experiments:
 homeConfig:
   gradient: false # 使用CSS渐变作为文章封面
   # fixedCover 性能比默认的更好，且开启时将启用LCP优化和预加载
-  fixedCover: "" # 主页面cover(为空则使用bing随机图片)
+  fixedCover: "/assets/cover.svg" # 主页面cover(为空则使用bing随机图片)
   coverConfig:
     enableCover: true # 是否开启头图
-    enablePreload: true #是否开启预加载头图
+    enablePreload: false #是否开启预加载头图
     enableNextGradientCover: false # 使用CSS渐变作为上/下一页封面
   cateCards:
     - slug: # 分类 slug
@@ -51,8 +51,8 @@ homeConfig:
 modules:
   debug: false # 启用调试模式
   player: false # 启用音乐播放器（需配合 audio 配置歌单）
-  fireworks: true # 启用鼠标点击烟花特效
-  visibilityListener: true # 启用可见度监听器，当你不需要页面标题随标签页切换而变化可关闭
+  fireworks: false # 启用鼠标点击烟花特效
+  visibilityListener: false # 启用可见度监听器，当你不需要页面标题随标签页切换而变化可关闭
   tabs: true # 启用选项卡扩展支持，如需开启 summary 功能请一并开启
   quiz: true # 启用文章内问题扩展支持
   # 使用 Cloudflare Rocket 或其他优化功能时需开启下列补丁，否则主题无法渲染
@@ -95,13 +95,13 @@ auto_dark: # 自动亮/暗模式
 auto_scroll: false
 
 loader:
-  start: true # 进入页面时显示加载动画
+  start: false # 进入页面时显示加载动画
   switch: false # 切换页面时显示加载动画
 
 # 显示的动画(烟花)
 # 参阅 https://github.com/D-Sketon/mouse-firework
 fireworks:
-  enable: true
+  enable: false
   options:
     excludeElements: ["a"]
     particles:
@@ -131,7 +131,7 @@ fireworks:
 font:
   enable: true
   # 从google字体库加载,如果自定义@font-face请关闭
-  loadFromGoogle: true
+  loadFromGoogle: false
   # 字体选项:
   # `external`:从google字体库加载字体.
   # `family: 字体家族名,无需引号
@@ -177,6 +177,7 @@ iconfont: "4415496_59g1326wajd"
 
 menu:
   home: / || home
+  archives: /archives/ || list-alt
   # about:
   #   default: / || user
   #   aboutsite: /about/  || user
@@ -265,11 +266,11 @@ sidebar:
   position: left
   # position: right
   # Replace the default avatar image under <root>/source/_data/assets/ and set the url here.
-  avatar: avatar.jpg
+  avatar: author.svg
 
 widgets:
   # if true, will show random posts
-  random_posts: true
+  random_posts: false
   # if true, will show recent comments
   recent_comments: false  # 需要配置评论系统后开启
 
@@ -301,7 +302,7 @@ outime:
 
 reward:
   # If true, reward will be displayed in every article by default.
-  enable: true
+  enable: false
   account:
     wechatpay: /wechatpay.png
     alipay: /alipay.png

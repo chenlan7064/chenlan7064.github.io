@@ -3,11 +3,11 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: My Blog
-subtitle: 'Powered by ShokaX'
-description: 'A blog built with Hexo and ShokaX theme'
-keywords: blog, hexo, shokax
-author: Blogger
+title: Tensika 的博客小屋
+subtitle: '图学习与工程笔记'
+description: '关于图异常检测、智能体检索与机器学习的论文精读、复现记录和工程笔记。'
+keywords: 图异常检测, 智能体, 机器学习, 工程笔记
+author: Tensika
 language: zh-CN
 timezone: 'Asia/Shanghai'
 
