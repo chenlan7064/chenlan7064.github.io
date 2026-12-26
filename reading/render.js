@@ -31,8 +31,9 @@ module.exports = function render(posts,url) {
   const all=[...experiments,...main]
   const formats='<select aria-label="按内容形式筛选"><option value="">全部形式</option>'+kinds.filter(k=>all.some(p=>p.kind===k)).map(k=>'<option>'+k+'</option>').join('')+'</select>'
   const menu=['全部',...topics,'未分类'].filter(t=>t==='全部'||all.some(p=>p.topic===t))
-  const features=main.filter(p=>p.series)
-  const hero=features.map((p,i)=>'<section class="slide" '+(i?'hidden':'')+'><small>选读　/　'+p.series+'</small><h1><a href="'+link(p)+'">'+p.first+'<br>'+p.second+'</a></h1><p>'+escape(p.summary)+'</p><a class="read" href="'+link(p)+'">阅读全文　↗</a></section>').join('')
+  const pinned=main.filter(p=>p.sticky).map(p=>p.series?p:{...p,series:p.topic,first:p.title})
+  const features=[...pinned,...main.filter(p=>p.series&&!p.sticky)]
+  const hero=features.map((p,i)=>'<section class="slide" '+(i?'hidden':'')+'><small>选读　/　'+p.series+'</small><h1><a href="'+link(p)+'">'+escape(p.first)+(p.second?'<br>'+escape(p.second):'')+'</a></h1><p>'+escape(p.summary)+'</p><a class="read" href="'+link(p)+'">阅读全文　↗</a></section>').join('')
   const picker=features.length>1?'<div class="pager"><button aria-label="上一篇选读">←</button><output aria-live="polite">01 / 0'+features.length+'</output><button aria-label="下一篇选读">→</button></div>':''
   const tabs=menu.map((t,i)=>'<button aria-pressed="'+!i+'" data-topic="'+t+'">'+t+'<span>'+all.filter(p=>!i||p.topic===t).length+'</span></button>').join('')
   const articles=experiments.map(markup).join('')+main.map(p=>'<article data-kind="'+p.kind+'" data-topic="'+p.topic+'" data-title="'+escape([p.title,...(p.tags||[]),...p.links.map(s=>s.title)].join(' '))+'"><div class="meta">'+p.topic+'<span>'+p.kind+'</span><time>'+p.date+'</time></div><div class="body"><h3><a href="'+link(p)+'">'+escape(p.label)+'</a></h3><p>'+escape(p.summary)+'</p>'+(!p.links.length?'':'<div class="refs">相关笔记　'+p.links.map(q=>'<a href="'+link(q)+'">'+q.label+' ↗</a>').join('　')+'</div>')+'</div></article>').join('')

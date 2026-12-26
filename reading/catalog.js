@@ -56,7 +56,7 @@ function organize(posts) {
     const old = p.categories.find(t=>Object.hasOwn(alias,t))
     const topic = topics.find(t=>p.categories.includes(t)) || topics[alias[old]] || '未分类'
     const kind = kinds.find(t=>(p.tags||[]).includes(t)) || '技术短记'
-    const featured=p.title==='同样四份文档，为什么排序变了？' ? {series:'SQLITE FTS5',first:'同样四份文档，',second:'为什么排序变了？'} : {}
+    const featured=p.sticky && p.href.endsWith('/2026-12-26-fts5-filter-order/') ? {series:'SQLITE FTS5',first:'同样四份文档，',second:'为什么排序变了？'} : {}
     main.push({...p,topic,kind,label:p.title,summary:p.description,links:[],...featured})
   }
   return main.sort((a,b)=>b.date.localeCompare(a.date))

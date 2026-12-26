@@ -25,7 +25,7 @@ collections:
       - { label: "分类", hint: "可填后端与可靠性、检索与评测、智能体与工具调用、图学习与风控、算法与机器学习、研发与写作。", name: "categories", widget: "string", required: false }
       - { label: "封面图", name: "cover", widget: "image", required: false }
       - { label: "摘要", hint: "首页会显示这段文字。用一两句交代具体问题和发现。", name: "description", widget: "text", required: false }
-      - { label: "置顶", name: "sticky", widget: "boolean", required: false, default: false }
+      - { label: "置顶", hint: "勾选后，文章会优先出现在首页选读中。", name: "sticky", widget: "boolean", required: false, default: false }
       - { label: "启用数学公式", name: "math", widget: "boolean", required: false, default: false }
       - { label: "启用Mermaid图表", name: "mermaid", widget: "boolean", required: false, default: false }
       - { label: "正文", name: "body", widget: "markdown" }

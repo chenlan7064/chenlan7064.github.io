@@ -27,6 +27,12 @@ for(const f of ['config.yml','index.html']){
 }
 console.log({main,articlesLinked:notes.length,homeBytes:Buffer.byteLength(html),checkedLinks:links.size})
 
+const slug='/2026-12-26-fts5-filter-order/'
+const renamed={...post,href:'/2026/12/26'+slug,title:'改名后',sticky:true}
+const pinned=render([renamed,{...post,title:'Graph-of-Skills: abc'}],'https://example.org')
+assert.ok(pinned.split('<h1>')[1].startsWith('<a href="'+renamed.href+'">同样四份文档，'))
+assert.ok(render([{...post,sticky:true}],'https://example.org').includes('>&lt;b&gt;HTML&lt;/b&gt;'))
+if(process.argv.includes('--verify-release'))assert.ok(html.split('<h1>')[1].includes(renamed.href))
 const {evaluate:calculate}=require('./experiments')
 const evidence=require('./labs.json')
 assert.match(calculate(evidence,'path',1,1)[1],/漏掉/)

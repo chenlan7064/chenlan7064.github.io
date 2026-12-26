@@ -4,7 +4,7 @@ const render = require(path.join(hexo.base_dir,'reading','render.js'))
 
 hexo.extend.filter.register('after_generate',function(){
   const posts = this.locals.get('posts').toArray().map(p=>({
-    title:p.title, date:p.date.format('YYYY-MM-DD'), href:'/'+p.path.replace(/^\/+/,''),
+    title:p.title, sticky:p.sticky===true||p.sticky===1, date:p.date.format('YYYY-MM-DD'), href:'/'+p.path.replace(/^\/+/,''),
     tags:p.tags.toArray().map(t=>t.name), description:p.description || '', categories:p.categories.toArray().map(c=>c.name)
   }))
   if(posts.length) this.route.set('index.html',render(posts,this.config.url))
