@@ -11,12 +11,18 @@ hexo.extend.filter.register('after_generate',function(){
   const cats=p.categories.toArray().map(c=>c.name)
   return {title:p.title,href:'/'+p.path.replace(/^\/+/,''),date:calendar||p.date.clone().utcOffset(480).format('YYYY-MM-DD'),
    group:groups.find(([,name])=>cats.includes(name))?.[0]||'notes',
+   publishedAt:p.date.valueOf(),series:typeof p.series==='string'?p.series.trim():'',
    supplement:p.supplement===true,position:Number(p.position)||10000,
    content:p.content,description:p.description||'',sticky:p.sticky===true}
  }).sort((a,b)=>Number(a.supplement)-Number(b.supplement)||Number(b.sticky)-Number(a.sticky)||a.position-b.position||b.date.localeCompare(a.date)||a.href.localeCompare(b.href,'en'))
- const ordered=groups.flatMap(([key])=>posts.filter(p=>p.group===key&&!p.supplement))
+ const tracks=new Map()
+ for(const [key] of groups)for(const p of posts){
+  if(p.group!==key||!p.series||p.supplement)continue
+  if(!tracks.has(p.series))tracks.set(p.series,[])
+  tracks.get(p.series).push(p)
+ }
  const link=p=>p&&({title:p.title,href:p.href})
- for(const [index,p] of ordered.entries()){
+ for(const ordered of tracks.values())for(const [index,p] of ordered.entries()){
   p.previous=link(ordered[index-1])
   p.next=link(ordered[index+1])
  }

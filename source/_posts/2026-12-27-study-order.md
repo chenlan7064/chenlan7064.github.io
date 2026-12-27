@@ -2,6 +2,7 @@
 title: 用拓扑排序安排先修课
 date: 2026-12-27T09:15:43+08:00
 categories: 图学习
+series: 先修课查询
 position: 7
 permalink: 2026/12/27/2026-12-27-study-order/
 published: true

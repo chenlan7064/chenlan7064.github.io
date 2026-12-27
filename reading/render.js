@@ -16,14 +16,16 @@ ${night.backdrop(art)}
 <script>${night.lights}</script></body></html>`
 }
 function list(posts,key,css,base){
+ const recent=key?null:posts.reduce((best,p)=>!best||p.publishedAt>best.publishedAt?p:best,null)
+ const latest=recent?'<a class="latest" href="'+escape(recent.href)+'"><small>最新文章</small><span>'+escape(recent.title)+'</span><time datetime="'+recent.date+'">'+recent.date.replaceAll('-','.')+'</time></a>':''
  const sections=groups.filter(([slug])=>!key||slug===key).map(([slug,name])=>{
    const renderRows=items=>items.map(p=>'<a class="row" href="'+escape(p.href)+'"><span>'+escape(p.title)+'</span><time datetime="'+p.date+'">'+p.date.replaceAll('-','.')+'</time></a>').join('')
    const items=posts.filter(p=>p.group===slug)
    const more=items.filter(p=>p.supplement)
-   const rows=renderRows(items.filter(p=>!p.supplement))+(more.length?'<details'+(key?' open':'')+'><summary>'+(slug==='tools'?'排错与进阶':'补充笔记')+' · '+more.length+'</summary>'+renderRows(more)+'</details>':'')
+   const rows=renderRows(items.filter(p=>!p.supplement))+(more.length?'<details'+(key?' open':'')+'><summary>'+(slug==='tools'?'排错与进阶':slug==='notes'?'独立专题':'补充笔记')+' · '+more.length+'</summary>'+renderRows(more)+'</details>':'')
    return rows?'<section class="group" data-group="'+slug+'"><h2>'+night.icon(slug)+name+'</h2>'+rows+'</section>':''
  }).join('')
- return page((key?groups.find(x=>x[0]===key)[1]+' · ':'')+'Tensika 的博客小屋',sections,key,css,base+'/'+(key?key+'/':''),'从实验环境、机器学习到图学习与论文阅读。')
+ return page((key?groups.find(x=>x[0]===key)[1]+' · ':'')+'Tensika 的博客小屋',latest+sections,key,css,base+'/'+(key?key+'/':''),'从实验环境、机器学习到图学习与论文阅读。')
 }
 function article(p,css,base){
  const body='<article><h1>'+escape(p.title)+'</h1><time datetime="'+p.date+'">'+p.date.replaceAll('-','.')+'</time><div class="md">'+p.content.replace(/<img /g,'<img loading="lazy" decoding="async" ')+'</div></article>'

@@ -2,6 +2,7 @@
 title: Windows 上用 uv 搭建 Python 实验环境
 date: 2026-12-27T00:07:38+08:00
 categories: 工具使用
+series: 鸢尾花分类
 position: 10
 permalink: 2026/12/27/2026-12-27-uv-windows/
 published: true

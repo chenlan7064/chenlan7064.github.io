@@ -2,6 +2,7 @@
 title: 用广度优先搜索查找全部先修课
 date: 2026-12-27T00:53:09+08:00
 categories: 图学习
+series: 先修课查询
 position: 5
 permalink: 2026/12/27/2026-12-27-course-bfs/
 published: true

@@ -14,7 +14,8 @@ const originals=fs.readdirSync(folder).filter(f=>f.endsWith('.md')).map(f=>fs.re
 const documents=originals.map(post=>yaml.load(post.split(/^---\s*$/m)[1]))
 const publicDocs=documents.filter(p=>p.published!==false)
 assert.equal(publicDocs.length,all.length)
-for(const p of publicDocs)assert.ok(home.includes(p.title),p.title)
+const escape=x=>String(x).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+for(const p of publicDocs)assert.ok(home.includes(escape(p.title)),p.title)
 for (const href of ['/',...groups.map(n=>'/'+n+'/'),...all]){
  const page=read(href)
  assert.ok(page.includes('class="sky"'),href)
@@ -28,13 +29,32 @@ for (const href of ['/',...groups.map(n=>'/'+n+'/'),...all]){
  }
  if (all.includes(href))assert.ok(page.includes('<div class="md">'),href)
 }
-const mainPath=rows(home.replace(/<details[^>]*>[\s\S]*?<\/details>/g,''))
-for (const [i,href] of mainPath.entries()){
+const latest=publicDocs.reduce((a,b)=>new Date(b.date)>new Date(a.date)?b:a)
+assert.equal((home.match(/class="latest"/g)||[]).length,1)
+const feature=home.match(/class="latest" href="([^"]+)"><small>最新文章<\/small><span>(.*?)<\/span>/)
+assert.ok(feature&&all.includes(feature[1]))
+assert.equal(feature[2],escape(latest.title))
+assert.ok(read(feature[1]).includes('<h1>'+feature[2]+'</h1>'))
+const tracks=new Map()
+for(const href of all){
+ const title=read(href).match(/<article><h1>(.*?)<\/h1>/)[1]
+ const doc=publicDocs.find(p=>p.permalink&&'/'+p.permalink===href)||publicDocs.find(p=>escape(p.title)===title)
+ assert.ok(doc,href)
+ if(doc.series?.trim()&&!doc.supplement){
+   doc.series=doc.series.trim()
+   if(!tracks.has(doc.series))tracks.set(doc.series,[])
+   tracks.get(doc.series).push(href)
+ }
+}
+for(const href of all){
+ const path=[...tracks.values()].find(xs=>xs.includes(href))||[href]
+ const i=path.indexOf(href)
  const links=read(href).match(/<div class="chain">([\s\S]*?)<\/div>/)
  const actual=Array.from((links?.[1]||'').matchAll(/href="([^"]+)"/g),m=>m[1])
- assert.deepEqual(actual,[mainPath[i-1],mainPath[i+1]].filter(Boolean),href)
+ assert.deepEqual(actual,[path[i-1],path[i+1]].filter(Boolean),href)
 }
 const cms=yaml.load(read('/admin/config.yml')).collections.find(c=>c.name==='posts')
+assert.ok(cms.fields.some(f=>f.name==='series'))
 assert.ok(cms.fields.find(f=>f.name==='published'&&f.widget==='boolean'))
 assert.ok(cms.fields.some(f=>f.name==='position')&&cms.fields.some(f=>f.name==='supplement'))
 console.log(all.length,'public posts,',documents.length-all.length,'unpublished. Index, groups, media and CMS verified.')

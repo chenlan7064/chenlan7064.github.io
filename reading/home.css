@@ -54,6 +54,11 @@ nav a[aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:
 nav .github{margin-left:auto;font-family:Georgia,serif}
 h1,h2,h3,h4,h5,h6{line-height:1.48;text-wrap:pretty;overflow-wrap:anywhere}
 h1{font-size:clamp(24px,2.15vw,34px);letter-spacing:.015em;margin:.3em 0 .5em}
+.latest{display:flex;align-items:baseline;gap:14px;margin:-10px 0 26px;color:var(--ink);text-decoration:none;line-height:1.6}
+.latest small{white-space:nowrap;color:var(--gold);letter-spacing:.08em}
+.latest span{overflow-wrap:anywhere}
+.latest time{white-space:nowrap;margin-left:auto;font-size:12px;letter-spacing:.05em}
+@media(max-width:560px){.latest{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-bottom:20px}.latest span{grid-column:1/-1;grid-row:2}.latest time{grid-column:2;grid-row:1}}
 .group{position:relative;padding:0 0 29px 36px}
 .group:before{content:"";position:absolute;top:32px;left:10px;bottom:5px;width:1px;background:linear-gradient(var(--stem),var(--line))}
 .group h2{display:flex;align-items:center;gap:14px;margin:0 0 8px -36px;color:var(--ink);font-size:19px;font-weight:550;letter-spacing:.1em}
