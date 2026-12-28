@@ -51,39 +51,37 @@ Test-Path ..\preview\notes.txt
 
 ## 移除预览目录
 
-`preview` 也能写文件。加一个未跟踪文件后，下面的移除命令会失败。
+在 `preview` 里写一行批注，再从 `draft` 检查旁边的工作区。`-C` 指定目录，`--ignored` 让 [Git 同时列出忽略项](https://git-scm.com/docs/git-status#_short_format)。
 
 ```powershell
 Set-Content ..\preview\check.txt 'line 8' -Encoding Ascii
-git worktree remove ..\preview
-$LASTEXITCODE
 git -C ..\preview status --short --ignored --untracked-files=all
 ```
 
 ```text
-fatal: '..\preview' contains modified or untracked files, use --force to delete it
-128
 ?? check.txt
 ```
 
-`post.txt` 一字没动，仅有一个未跟踪文件也会让 [Git 拒绝移除工作区](https://git-scm.com/docs/git-worktree#_commands)。批注需要保留，因此先移到仓库外。`-C` 指定检查 `preview`。`--ignored` 还能列出平时隐藏的忽略项，标记是 `!!`。
+`??` 表示文件尚未跟踪，通常会让 [Git 拒绝移除工作区](https://git-scm.com/docs/git-worktree#_commands)。如果忽略规则匹配了这份批注，看到的就是 `!! check.txt`。实测遇到 `!!` 时，即使没加 `--force`，批注也会和预览目录一起消失。
+
+先把要保留的文件移出去，再检查一次。
 
 ```powershell
 Move-Item -LiteralPath ..\preview\check.txt -Destination ..\check.txt
+Get-Content ..\check.txt
 git -C ..\preview status --short --ignored --untracked-files=all
 ```
 
-确认上一条没有输出，再移除预览目录。
+确认看到了 `line 8`，最后一条命令成功且没有列出任何文件，再移除预览目录。
 
 ```powershell
 git worktree remove ..\preview
 git worktree list
-Get-Content ..\check.txt
 git status --short
 git show :post.txt
 Get-Content .\post.txt
 ```
 
-这时工作区列表只剩 `draft`。批注在它的上一级，内容是 `line 8`。原来的 `MM post.txt`、`?? notes.txt` 都还在，暂存区里是 `staged`，打开文件看到的是 `draft`。
+这时只剩 `draft` 工作区。原来的 `MM post.txt`、`?? notes.txt` 都还在，暂存区里是 `staged`，打开文件看到的是 `draft`。
 
 实测环境为 Windows PowerShell 5.1 和 Git for Windows 2.54.0。
