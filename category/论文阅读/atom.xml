@@ -1,0 +1,132 @@
+<?xml version="1.0"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+    <id>https://chenlan7064.github.io</id>
+    <title>Tensika 的博客小屋 • Posts by &#34;论文阅读&#34; category</title>
+    <link href="https://chenlan7064.github.io" />
+    <updated>2026-07-03T02:11:00.000Z</updated>
+    <entry>
+        <id>https://chenlan7064.github.io/2026/07/03/2026-07-04-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91graph-chain-of-thought-augmenting-large-language-models-by-reasoning-on-graphs/</id>
+        <title>Graph Chain-of-Thought 中的共同作者查询</title>
+        <link rel="alternate" href="https://chenlan7064.github.io/2026/07/03/2026-07-04-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91graph-chain-of-thought-augmenting-large-language-models-by-reasoning-on-graphs/"/>
+        <content type="html">&lt;p&gt;论文用 ResNet 和 MAE 的共同作者演示图查询。把例子里的操作单独抄出来，最值得保留的是两组作者编号求交集的那一步。&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/GRAPH-COT%E6%89%A7%E8%A1%8C%E6%B5%81%E7%A8%8B.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;下面是按图中调用顺序写的伪代码。取交集的地方显式写成了集合运算。&lt;/p&gt;
+&lt;pre class=&#34;shiki shiki-themes vitesse-light vitesse-dark&#34; style=&#34;background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee&#34; tabindex=&#34;0&#34;&gt;&lt;code class=&#34;language-text&#34;&gt;&lt;span class=&#34;line&#34;&gt;&lt;span&gt;resnet = RetrieveNode(&#34;ResNet&#34;)    # p-152&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#34;line&#34;&gt;&lt;span&gt;mae    = RetrieveNode(&#34;MAE&#34;)       # p-562&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#34;line&#34;&gt;&lt;span&gt;left   = NeighborCheck(resnet, &#34;author&#34;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#34;line&#34;&gt;&lt;span&gt;right  = NeighborCheck(mae, &#34;author&#34;)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#34;line&#34;&gt;&lt;span&gt;common = set(left) &amp;#x26; set(right)&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&#34;line&#34;&gt;&lt;span&gt;names  = [NodeFeature(a, &#34;name&#34;) for a in common]&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;图中交集得到作者节点 &lt;code&gt;a-75&lt;/code&gt;，最后才读取姓名。若先取姓名再求交集，同名的两个人可能被当成同一个作者。保留编号直到最后，还可以沿着两条边检查结果。&lt;/p&gt;
+&lt;p&gt;这也留下一个前提。两篇论文的作者关系得指向同一套作者编号。若数据源把同一人拆成了两个节点，严格求交集照样会漏掉他。&lt;/p&gt;
+</content>
+        <updated>2026-07-03T02:11:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>https://chenlan7064.github.io/2026/06/22/2026-06-22-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91a-label-free-heterophily-guided-approach-for-unsupervised-graph-fraud-detection/</id>
+        <title>HUGE 在六个数据集上的复现偏差</title>
+        <link rel="alternate" href="https://chenlan7064.github.io/2026/06/22/2026-06-22-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91a-label-free-heterophily-guided-approach-for-unsupervised-graph-fraud-detection/"/>
+        <content type="html">&lt;p&gt;复现 HUGE 时，四个小数据集与论文结果的偏差都小于 0.004。换成 AmazonFull 和 YelpChiFull 后，差距分别扩大到约 0.01 和 0.005，方向都是低于论文值。&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/comparison_chart.png&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/comparison_delta.png&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;当时显存不够，batch size 从 8192 降到了 2048。若负样本从同一批次里选，候选池也会跟着变小。这是一个可能的解释。没有在同一数据集上只改批量大小做对照，暂时无法把差值归因于这一项。&lt;/p&gt;
+&lt;h2 id=&#34;从边到节点&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#从边到节点&#34;&gt;#&lt;/a&gt; 从边到节点&lt;/h2&gt;
+&lt;p&gt;HUGE 用 HALO 衡量一条边两端节点的差异，再对节点关联的边取平均。把平均值写出来以后，度数的影响就很直观了。一个节点只有一条边时，这条边的值就是整个节点的估计。换成一百条边，在其余边不变的条件下，改动其中一条的影响只剩百分之一。&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/%E8%81%94%E6%83%B3%E6%88%AA%E5%9B%BE_20260622161101.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/%E8%81%94%E6%83%B3%E6%88%AA%E5%9B%BE_20260622195644.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/%E8%81%94%E6%83%B3%E6%88%AA%E5%9B%BE_20260623000336.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+</content>
+        <updated>2026-06-22T05:37:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>https://chenlan7064.github.io/2026/06/17/2026-06-17-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91global-attribute-association-pattern-aggregation-for-graph-fraud-detection-mono/</id>
+        <title>GAAP 的属性分箱与邻居聚合</title>
+        <link rel="alternate" href="https://chenlan7064.github.io/2026/06/17/2026-06-17-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91global-attribute-association-pattern-aggregation-for-graph-fraud-detection-mono/"/>
+        <content type="html">&lt;p&gt;两组邻居的年龄分别是 20、60 岁和 39、41 岁，平均年龄都是 40 岁。只把均值交给下一层，这两组邻居就无法区分了。&lt;/p&gt;
+&lt;p&gt;如果按 30 岁和 50 岁分箱，统计三个区间里的人数，结果分别是 &lt;code&gt;[1, 0, 1]&lt;/code&gt; 和 &lt;code&gt;[0, 2, 0]&lt;/code&gt;。这个简化的例子说明，先编码再聚合，能保留一部分原本会被平均掉的差异。&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/%E8%81%94%E6%83%B3%E6%88%AA%E5%9B%BE_20260617101957.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;GAAP 里的动态分箱嵌入（DyBEM）把连续属性映射为向量，分箱边界也参与学习。接下来，消息传递层聚合节点与邻居的表示。全局聚合则让距离较远的节点也有机会交换模式信息。&lt;/p&gt;
+&lt;h2 id=&#34;复现记录&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#复现记录&#34;&gt;#&lt;/a&gt; 复现记录&lt;/h2&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/%E8%81%94%E6%83%B3%E6%88%AA%E5%9B%BE_20260617104853.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/%E8%81%94%E6%83%B3%E6%88%AA%E5%9B%BE_20260617105011.jpg&#34; alt=&#34;&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;当时拿到的代码缺少消融实验部分。这两张图能用于核对完整模型的结果，无法单独估算分箱带来的收益。&lt;/p&gt;
+</content>
+        <updated>2026-06-17T02:50:00.000Z</updated>
+    </entry>
+    <entry>
+        <id>https://chenlan7064.github.io/2026/06/05/2026-06-05-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91gadbench-revisiting-and-benchmarking-supervised-graph-anomaly-detection/</id>
+        <title>GADBench 中随机森林的邻居特征</title>
+        <link rel="alternate" href="https://chenlan7064.github.io/2026/06/05/2026-06-05-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91gadbench-revisiting-and-benchmarking-supervised-graph-anomaly-detection/"/>
+        <content type="html">&lt;p&gt;&lt;a href=&#34;https://proceedings.neurips.cc/paper_files/paper/2023/file/5eaafd67434a4cfb1cf829722c65f184-Paper-Datasets_and_Benchmarks.pdf&#34;&gt;GADBench&lt;/a&gt; 研究静态图上的异常节点检测。给定一部分已知标签，模型要找出剩下的节点中哪些可能异常。论文用十个数据集比较了 29 种方法。&lt;/p&gt;
+&lt;p&gt;我把表里的 RF 和 RF-Graph 放在一起看。两者都用随机森林，区别在于每个节点交给模型的那一行数据。&lt;/p&gt;
+&lt;p&gt;RF 只看节点自身的属性。RF-Graph 沿着图上的边汇总邻居属性，再把每一轮的结果接在原始属性后面。论文默认做两轮，每轮取均值。&lt;/p&gt;
+&lt;h2 id=&#34;邻居的均值相同差异可以很大&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#邻居的均值相同差异可以很大&#34;&gt;#&lt;/a&gt; 邻居的均值相同，差异可以很大&lt;/h2&gt;
+&lt;p&gt;把&lt;a href=&#34;/2026/12/27/2026-12-27-graph-neighbors/&#34;&gt;邻居聚合&lt;/a&gt;简化到一个属性，只看第一轮，不加自环。两个中心节点的值都是 5。一个连着 2 和 8，另一个连着两个 5。&lt;/p&gt;
+&lt;p&gt;&lt;img loading=&#34;lazy&#34; src=&#34;/images/gadbench.svg&#34; alt=&#34;两个中心节点的属性都是 5，邻居分别是 2 和 8、5 和 5。取一轮邻居均值后，随机森林看到的都是两个 5。&#34; /&gt;&lt;/p&gt;
+&lt;p&gt;第一组里，两个邻居都和中心节点相差 3。第二组里，三个节点完全相同。只把自身属性和一轮邻居均值交给随机森林，两行输入都是 &lt;code&gt;[5, 5]&lt;/code&gt;。再多的决策树也分不开它们。&lt;/p&gt;
+&lt;p&gt;另一篇做图欺诈检测的论文 &lt;a href=&#34;https://arxiv.org/html/2502.13308v1&#34;&gt;HUGE&lt;/a&gt; 也取了平均。它先用论文定义的距离 HALO 衡量每条边两端的属性差异，再对这些差异取平均。按论文式（2）和式（3）计算，第一组的均值大于零，第二组等于零。&lt;/p&gt;
+&lt;p&gt;&lt;a href=&#34;/2026/06/22/2026-06-22-%E3%80%90%E8%AE%BA%E6%96%87%E7%B2%BE%E8%AF%BB%E3%80%91a-label-free-heterophily-guided-approach-for-unsupervised-graph-fraud-detection/&#34;&gt;HUGE 的复现笔记&lt;/a&gt;里提到，模型用这些值的相对次序指导无监督训练。RF-Graph 用已标注的节点训练分类器。这个例子只说明两种计算顺序留下了哪些信息，不能据此判断哪种方法更擅长识别欺诈。&lt;/p&gt;
+&lt;h2 id=&#34;少跑两个数据集对均值的影响&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#少跑两个数据集对均值的影响&#34;&gt;#&lt;/a&gt; 少跑两个数据集对均值的影响&lt;/h2&gt;
+&lt;p&gt;我在云端用 24 GB 显存的 RTX 4090 跑默认参数的全监督实验时，因规模太大跳过了 DGraph-Fin 和 T-Social。下面用论文表 12 的数据重算。AUPRC 是精确率与召回率曲线下的面积，数值越高越好。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;论文表 12 的 AUPRC&lt;/th&gt;
+&lt;th style=&#34;text-align:right&#34;&gt;RF&lt;/th&gt;
+&lt;th style=&#34;text-align:right&#34;&gt;RF-Graph&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;DGraph-Fin&lt;/td&gt;
+&lt;td style=&#34;text-align:right&#34;&gt;2.5%&lt;/td&gt;
+&lt;td style=&#34;text-align:right&#34;&gt;2.0%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;T-Social&lt;/td&gt;
+&lt;td style=&#34;text-align:right&#34;&gt;41.0%&lt;/td&gt;
+&lt;td style=&#34;text-align:right&#34;&gt;93.8%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;全部十个数据集的平均值&lt;/td&gt;
+&lt;td style=&#34;text-align:right&#34;&gt;51.7%&lt;/td&gt;
+&lt;td style=&#34;text-align:right&#34;&gt;59.6%&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;按作者报告的平均值，RF-Graph 比 RF 高 7.9 个百分点。仅 T-Social 一项就为这个均值差贡献了 5.28 个百分点。我从原表去掉这两个数据集，用剩下的八列重新算了一遍，两者的平均差距约为 3.4 个百分点。&lt;/p&gt;
+&lt;p&gt;仅仅少算两列，模型之间的平均分差就缩小了一半多。核对复现实验时，我会先逐列对照，再用双方都跑过的数据集算均值。&lt;/p&gt;
+&lt;h2 id=&#34;复现实验记录&#34;&gt;&lt;a class=&#34;anchor&#34; href=&#34;#复现实验记录&#34;&gt;#&lt;/a&gt; 复现实验记录&lt;/h2&gt;
+&lt;p&gt;我原本打算在本机的 RTX 5070 上跑 GADBench。那次没能把 Windows 下的 DGL 和 CUDA 环境配通，换到 WSL 后也没解决，最后改用了云端的 RTX 4090。 HGT 在 TFinance 上也遇到了显存不足。下表保留当时的图，和上面重算的论文数据分开。&lt;/p&gt;
+&lt;table&gt;
+&lt;thead&gt;
+&lt;tr&gt;
+&lt;th&gt;指标&lt;/th&gt;
+&lt;th&gt;柱状图&lt;/th&gt;
+&lt;th&gt;箱线图&lt;/th&gt;
+&lt;/tr&gt;
+&lt;/thead&gt;
+&lt;tbody&gt;
+&lt;tr&gt;
+&lt;td&gt;Rec@K&lt;/td&gt;
+&lt;td&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/fig_Rec%40K_barchart.png&#34;&gt;对照&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/Rec%40K_boxplot.png&#34;&gt;分布&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;AUROC&lt;/td&gt;
+&lt;td&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/fig_AUROC_barchart.png&#34;&gt;对照&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/AUROC_boxplot.png&#34;&gt;分布&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;tr&gt;
+&lt;td&gt;AUPRC&lt;/td&gt;
+&lt;td&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/fig_AUPRC_barchart.png&#34;&gt;对照&lt;/a&gt;&lt;/td&gt;
+&lt;td&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/AUPRC_boxplot.png&#34;&gt;分布&lt;/a&gt;&lt;/td&gt;
+&lt;/tr&gt;
+&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;p&gt;&lt;a href=&#34;https://raw.githubusercontent.com/chenlan7064/Picbed_PicGo/main/img/Time_Total.png&#34;&gt;总耗时&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;Rec@K 表示排在前 K 位的节点覆盖了多少真实异常。论文把 K 设为测试集的异常总数。换到人工审核场景，我会把 K 改成一天能处理的工单数。&lt;/p&gt;
+</content>
+        <updated>2026-06-05T00:58:00.000Z</updated>
+    </entry>
+</feed>

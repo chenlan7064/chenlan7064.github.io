@@ -1,0 +1,43 @@
+backend:
+  name: github
+  repo: chenlan7064/chenlan7064.github.io
+  branch: source
+  base_url: https://chenlan7064.github.io
+
+media_folder: "source/images"
+public_folder: "/images"
+
+publish_mode: editorial_workflow
+
+collections:
+  - name: "posts"
+    label: "文章"
+    folder: "source/_posts"
+    create: true
+    slug: "{{year}}-{{month}}-{{day}}-{{slug}}"
+    editor:
+      preview: false
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "发布日期", name: "date", widget: "datetime" }
+      - { label: "更新日期", name: "updated", widget: "datetime", required: false }
+      - { label: "公开发布", name: "published", widget: "boolean", required: false, default: true, hint: "关闭后仍可编辑，读者页面不再显示此文。" }
+      - { label: "分类", name: "categories", widget: "select", options: ["工具使用", "机器学习", "图学习", "论文阅读", "技术笔记"], default: "机器学习", required: false }
+      - { label: "标签", name: "tags", widget: "list", required: false }
+      - { label: "阅读顺序", name: "position", widget: "number", value_type: "int", min: 1, required: false, hint: "数值小的排在前面，留空按发布日期倒序。" }
+      - { label: "连载名称", name: "series", widget: "string", required: false, hint: "只串联同名连载，按栏目及阅读顺序排列。独立文章留空。" }
+      - { label: "作为补充笔记", name: "supplement", widget: "boolean", default: false, required: false, hint: "勾选后收入本主题的折叠列表，原链接保持不变。" }
+      - { label: "置顶", name: "sticky", widget: "boolean", required: false, default: false }
+      - { label: "启用数学公式", name: "math", widget: "boolean", required: false, default: false }
+      - { label: "启用Mermaid图表", name: "mermaid", widget: "boolean", required: false, default: false }
+      - { label: "正文", name: "body", widget: "markdown" }
+
+  - name: "pages"
+    label: "页面"
+    folder: "source"
+    create: true
+    filter: { field: "layout", value: "page" }
+    fields:
+      - { label: "标题", name: "title", widget: "string" }
+      - { label: "正文", name: "body", widget: "markdown" }
+      - { label: "布局", name: "layout", widget: "hidden", default: "page" }

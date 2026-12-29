@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="760" height="456" role="img" aria-labelledby="title">
+<title id="title">两组邻居均值都为 5，邻居与中心点的差异却不同</title>
+<defs><linearGradient id="wash" x2="1" y2="1"><stop stop-color="#10243f"/><stop offset="1" stop-color="#081527"/></linearGradient>
+<marker id="a" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#8bc9ef"/></marker></defs>
+<rect x="1" y="1" width="598" height="358" rx="16" fill="url(#wash)" stroke="#345170"/>
+<g font-family="Microsoft YaHei,PingFang SC,Noto Sans CJK SC,sans-serif" font-size="22" text-anchor="middle" fill="#e4f3ff">
+<path stroke="#365779" d="M300 26V337"/>
+<g transform="translate(150 0)">
+<text y="41" fill="#b7dbf4">图 A</text>
+<path d="M-80 96 0 159 80 96" stroke="#8ebddb" stroke-width="2.5" fill="none"/>
+<circle cx="-80" cy="96" r="27" stroke="#83d2ef" stroke-width="2" fill="#1e4561"/><text x="-80" y="105" font-size="26">2</text><circle cx="80" cy="96" r="27" stroke="#83d2ef" stroke-width="2" fill="#1e4561"/><text x="80" y="105" font-size="26">8</text><circle cx="0" cy="159" r="27" stroke="#f9db99" stroke-width="2" fill="#554632"/><text x="0" y="168" font-size="26">5</text>
+<text y="222" fill="#abc7e3" font-size="20">邻居均值</text>
+<text y="255">(2 + 8) ÷ 2 = 5</text>
+<rect x="-118" y="278" width="236" height="53" rx="10" fill="#1b3552"/>
+<text y="313">输入　[<tspan fill="#f9db99"> 5</tspan>,<tspan fill="#83d2ef"> 5 </tspan>]</text></g><g transform="translate(450 0)">
+<text y="41" fill="#b7dbf4">图 B</text>
+<path d="M-80 96 0 159 80 96" stroke="#8ebddb" stroke-width="2.5" fill="none"/>
+<circle cx="-80" cy="96" r="27" stroke="#83d2ef" stroke-width="2" fill="#1e4561"/><text x="-80" y="105" font-size="26">5</text><circle cx="80" cy="96" r="27" stroke="#83d2ef" stroke-width="2" fill="#1e4561"/><text x="80" y="105" font-size="26">5</text><circle cx="0" cy="159" r="27" stroke="#f9db99" stroke-width="2" fill="#554632"/><text x="0" y="168" font-size="26">5</text>
+<text y="222" fill="#abc7e3" font-size="20">邻居均值</text>
+<text y="255">(5 + 5) ÷ 2 = 5</text>
+<rect x="-118" y="278" width="236" height="53" rx="10" fill="#1b3552"/>
+<text y="313">输入　[<tspan fill="#f9db99"> 5</tspan>,<tspan fill="#83d2ef"> 5 </tspan>]</text></g>
+</g></svg>

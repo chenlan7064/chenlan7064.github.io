@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用广度优先搜索查找全部先修课 · Tensika</title><meta name="description" content="用广度优先搜索查找全部先修课 · Tensika">
+<link rel="canonical" href="https://chenlan7064.github.io/2026/12/27/2026-12-27-course-bfs/">
+<script>(function init(){
+ const html=document.documentElement
+ try {
+  if(localStorage.getItem('tensika-sky')==='day')html.dataset.light=''
+ }catch{}
+})()</script><style>*{box-sizing:border-box}
+:root{
+ --ink:#dfebfa;--blue:#9dceef;--muted:#92a8c1;--line:#9fc8f12c;--hover:#ffedc9;
+ --base:#050b15;--wash:#aedfff0d;--stem:#507397;--glow:#74b9ff44;--fog:#102b4c;--gold:#deceaa;
+ color-scheme:dark
+}
+:root[data-light]{
+ --ink:#203553;--blue:#245787;--muted:#53677d;--line:#395e862e;--hover:#743e16;
+ --base:#eef4f9;--wash:#507ba911;--stem:#829cb9;--glow:#6fabe13b;--fog:#bed6ec;--gold:#876538;
+ color-scheme:light
+}
+body{margin:0;color:var(--ink);background:var(--base);font:16px/1.8 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+body:before,body:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1}
+body:before{background:radial-gradient(ellipse 53% 72% at 54% -22%,var(--fog),transparent),radial-gradient(ellipse 75% 50% at 55% 115%,var(--fog),transparent)}
+body:after{opacity:.32;background-image:radial-gradient(circle at 17% 59%,white .7px,transparent 1.2px),radial-gradient(circle at 73% 13%,#b2e5ff 1px,transparent 1.5px);background-size:123px 159px,179px 199px;mask-image:linear-gradient(120deg,#000 40%,transparent 73%)}
+a{color:var(--blue);text-underline-offset:4px;text-decoration-thickness:1px}
+a:hover{color:var(--hover)}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.sky{position:fixed;inset:0 auto 0 0;width:48%;isolation:isolate;overflow:hidden;mask-image:linear-gradient(90deg,#000 57%,#000e 69%,transparent 100%)}
+.sky img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:48% 25%;z-index:-2}
+.sky:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#050b15 0%,#04102bea 13%,#04152e75 41%,#06173722 65%,#05102688),linear-gradient(90deg,#050e273b,transparent 35%,#03122a70);z-index:-1}
+[data-light] .sky:before{background:linear-gradient(0deg,#10223bea,#16346180 30%,transparent 65%)}
+.site{position:absolute;left:43%;transform:translateX(-50%);bottom:12%;text-align:center;color:white;text-decoration:none;line-height:1.2;text-shadow:0 2px 16px #060d20;font-size:clamp(39px,3.75vw,72px)}
+.orbit{display:block;width:5.25em;margin:0 auto .3em;color:#e4ecf7;filter:drop-shadow(0 0 6px #acd9ff99)}
+.site:hover{color:white}.site span{display:block;font:400 1em/1.14 Georgia,"Times New Roman",serif;text-transform:uppercase;letter-spacing:.21em;padding-left:.21em}
+.site small{display:block;color:#d1deed;font-size:clamp(12px,1vw,16px);margin:1.3em 0 0 .62em;letter-spacing:.62em}
+.switches{position:fixed;top:26px;left:28px;display:flex;gap:10px;z-index:2}
+.switches button{border:1px solid #b7d5f45c;border-radius:50%;box-shadow:0 3px 16px #07184635;backdrop-filter:blur(8px);background:#07152a8c;color:white;cursor:pointer;width:41px;height:41px;display:grid;place-items:center}
+.switches svg{width:19px;height:19px}
+.switches button:hover{background:#184581b8}
+#spark[aria-pressed=true] svg{color:#dff7ff;filter:drop-shadow(0 0 4px #c3e7ff)}
+#spark[aria-pressed=false] svg{opacity:.66}
+[data-light] .i-sun,:root:not([data-light]) .i-moon,[hidden]{display:none!important}
+#stardust{position:fixed;inset:0;pointer-events:none;overflow:hidden;mask-image:linear-gradient(90deg,#000 29%,transparent 57%)}
+#stardust i{position:absolute;top:-3vh;left:var(--x);animation:fall var(--d) linear var(--lag) infinite}
+#stardust i:before{content:"";display:block;background:#fff;width:var(--r);height:var(--r);border-radius:50%;box-shadow:0 0 7px 2px #8ddfff;animation:pulse var(--s) ease-in-out var(--lag) infinite alternate}
+#stardust .glint{filter:drop-shadow(0 0 6px #80acdf)}
+#stardust .glint:before{width:9px;height:14px;background:#e4f4ff;clip-path:polygon(50% 0,59% 42%,100% 50%,59% 58%,50% 100%,41% 58%,0 50%,41% 42%)}
+#stardust .meteor{top:1%;left:calc(28% + var(--x)*.65);animation-name:shoot}
+#stardust .meteor:before{width:clamp(82px,12vw,200px);height:2px;transform:rotate(-32deg);transform-origin:left;background:linear-gradient(90deg,white,#c0efffa6 22%,transparent);box-shadow:none;animation:none;filter:drop-shadow(0 0 4px #aeeaff)}
+#stardust .meteor:after{content:"";position:absolute;inset:-1px auto auto -2px;width:5px;height:5px;background:#fff;border-radius:50%;box-shadow:0 0 9px 3px #8ddfff}
+:root:not([data-motion]) #stardust i,:root:not([data-motion]) #stardust i:before{animation-play-state:paused}
+:root:not([data-motion]) #stardust .meteor{display:none}
+@keyframes pulse{0%{opacity:.3;transform:scale(.59)}100%{opacity:1;transform:scale(1.15)}}
+@keyframes fall{0%{transform:translate3d(0,0,0)}47%{transform:translate3d(-3vw,50vh,0)}100%{transform:translate3d(-1vw,106vh,0)}}
+@keyframes shoot{0%,11%,100%{opacity:0}3%,7%{opacity:1}0%{transform:translate(7vw,-4.375vw)}11%,100%{transform:translate(-39vw,24.375vw)}}
+main{position:relative;margin-left:45%;padding:clamp(34px,6vh,84px) 5.5vw 36px 1vw}
+.wrap{max-width:800px;margin:auto}
+nav{display:flex;align-items:center;gap:clamp(14px,2vw,36px);margin-bottom:36px;font-size:15px;border-bottom:1px solid var(--line)}
+nav a,footer a{text-decoration:none}
+nav a{position:relative;white-space:nowrap;color:var(--muted);padding:0 0 15px}
+nav a[aria-current]{color:var(--ink);font-weight:600}
+nav a[aria-current]:after{content:"";position:absolute;bottom:-1px;left:0;right:0;height:2px;background:var(--blue);box-shadow:0 0 14px var(--glow)}
+nav .github{margin-left:auto;font-family:Georgia,serif}
+h1,h2,h3,h4,h5,h6{line-height:1.48;text-wrap:pretty;overflow-wrap:anywhere}
+h1{font-size:clamp(24px,2.15vw,34px);letter-spacing:.015em;margin:.3em 0 .5em}
+.latest{display:flex;align-items:baseline;gap:14px;margin:-10px 0 26px;color:var(--ink);text-decoration:none;line-height:1.6}
+.latest small{white-space:nowrap;color:var(--gold);letter-spacing:.08em}
+.latest span{overflow-wrap:anywhere}
+.latest time{white-space:nowrap;margin-left:auto;font-size:12px;letter-spacing:.05em}
+@media(max-width:560px){.latest{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;margin-bottom:20px}.latest span{grid-column:1/-1;grid-row:2}.latest time{grid-column:2;grid-row:1}}
+.group{position:relative;padding:0 0 29px 36px}
+.group:before{content:"";position:absolute;top:32px;left:10px;bottom:5px;width:1px;background:linear-gradient(var(--stem),var(--line))}
+.group h2{display:flex;align-items:center;gap:14px;margin:0 0 8px -36px;color:var(--ink);font-size:19px;font-weight:550;letter-spacing:.1em}
+.group h2 svg{color:var(--blue);filter:drop-shadow(0 0 6px var(--glow))}
+.group h2:after{content:"";height:1px;flex:1;background:linear-gradient(90deg,var(--line),transparent)}
+.row{position:relative;display:flex;align-items:baseline;justify-content:space-between;gap:18px;padding:9px 0;line-height:1.6;text-decoration:none;color:var(--ink)}
+.row:before,summary:before{position:absolute;content:"";left:-28px;top:1.17em;width:5px;height:5px;transform:rotate(45deg);background:var(--stem)}
+.row:hover:before{box-shadow:0 0 9px 2px var(--glow);background:var(--hover)}
+.row span{overflow-wrap:anywhere}.row time,time,footer{font-size:13px;font-variant-numeric:tabular-nums;color:var(--muted)}
+.row time{white-space:nowrap;letter-spacing:.05em;font-size:12px}
+.row:hover,.row:focus-visible{background:linear-gradient(90deg,transparent,var(--wash),transparent)}
+summary{cursor:pointer;display:block;position:relative;font-size:13px;color:var(--muted);padding:.54em 0}
+summary:before{top:1.2em;border:1px solid var(--stem);background:var(--base);left:-29px}
+summary:hover{color:var(--blue)}
+summary:after{content:' ＋';margin-left:4px}
+details[open] summary:after{content:' －'}
+details .row{font-size:14px;color:var(--muted)}
+.chain{border-top:1px solid var(--line);margin-top:44px;padding-top:23px;display:flex;gap:20px}
+.chain a{flex:1;line-height:1.55;font-size:14px;text-decoration:none}
+.chain a+a{text-align:right}.chain small{display:block;color:var(--muted);margin-bottom:5px}
+footer{margin-top:16px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between}
+footer a{color:var(--muted)}
+.md{margin-top:34px;color:var(--ink);line-height:1.95;overflow-wrap:anywhere}
+.md h2,.md h3,.md h4,.md h5,.md h6{margin:1.75em 0 .65em;color:var(--ink)}
+.md h2{font-size:1.35em}.md h3{font-size:1.2em}.md h4,.md h5,.md h6{font-size:1.07em}
+.md p{margin:.9em 0}.md img{max-width:100%;height:auto;display:block;margin:1.2em auto}
+.md blockquote{margin:1.35em 0;padding:0 1.2em;border-left:3px solid #aecde0;color:var(--muted)}
+.md :not(pre)>code{padding:.13em .3em;background:var(--wash);color:var(--blue);border-radius:4px;font-size:.91em}
+.md code,.md pre{font-family:Consolas,"Cascadia Mono",monospace}
+.md pre{padding:18px;background:#f3f7fb!important;border-radius:6px;font-size:14px;line-height:1.65;overflow:auto}
+.md pre,.md pre span{color:var(--shiki-light,#243d5c)!important}
+:root:not([data-light]) .md pre{background:#09142c!important;border:1px solid var(--line)}
+:root:not([data-light]) .md pre,:root:not([data-light]) .md pre span{color:var(--shiki-dark,#d5e9ff)!important}
+.sample{position:relative;margin:1.2em 0}
+.sample pre{margin:0;padding-top:48px}
+.sample button{position:absolute;top:6px;right:9px;padding:4px 10px;border:1px solid var(--line);border-radius:5px;color:var(--blue);font-size:13px;line-height:1.6;font-family:inherit;cursor:pointer;background:var(--wash)}
+.sample button:hover{color:var(--hover);border-color:currentColor}
+.sample small{position:absolute;top:7px;left:16px;font:12px/28px Consolas,monospace;letter-spacing:.05em;color:var(--muted)}
+.md table{border-collapse:collapse;display:block;overflow:auto;font-size:15px}
+.md td,.md th{border-bottom:1px solid var(--line);padding:6px 16px;text-align:left;white-space:nowrap}
+.md th{background:var(--wash)}
+.md ul,.md ol{padding-left:1.55em}.md hr{border:none;border-top:1px solid var(--line);margin:2em auto}
+.md .katex{display:inline-block;max-width:100%;overflow-x:auto;overflow-y:hidden;vertical-align:middle;padding:.22em 0}
+.md .katex-display{overflow-x:auto;overflow-y:hidden}
+.md .katex-display>.katex{max-width:none;overflow:visible}
+.md .anchor,.md .headerlink,.md .line-numbers-rows{display:none}
+@media(max-width:930px){
+ .sky{position:relative;width:100%;height:clamp(278px,50vw,380px);mask-image:linear-gradient(#000 65%,transparent)}
+ .sky img{object-position:48% 25%}
+ .sky:before,[data-light] .sky:before{background:linear-gradient(30deg,#04112afc,transparent 65%),linear-gradient(0deg,#050e22be,transparent 45%)}
+ .site{bottom:18%;left:22%;font-size:clamp(23px,4.4vw,42px)}.site small{font-size:11px;letter-spacing:.44em;margin-top:.8em}
+ .switches{position:absolute;top:16px;left:auto;right:16px;gap:7px}.switches button{width:38px;height:38px}
+ main{margin:-9px auto 0;padding:0 6vw 32px}
+ nav{justify-content:space-between;gap:7px;font-size:14px;margin-bottom:25px}
+ nav a{padding-bottom:12px}nav .github{margin-left:0}
+ .row{font-size:15px;gap:10px}.row time{font-size:12px}.group{padding-bottom:20px}.group h2{font-size:17px}
+ .md{margin-top:24px}.md pre{font-size:13px;padding:13px}
+ #stardust{position:absolute;height:clamp(278px,50vw,380px);mask-image:linear-gradient(#000 45%,transparent)}
+ #stardust i:nth-child(n+32){display:none}
+}
+@media(max-width:535px){
+ .site{left:27%}.sky img{object-position:48% 23%}
+ .row time{display:none}.github{display:none}
+ .row{padding:10px 0}
+ .group h2{margin-bottom:4px}
+ .chain{flex-direction:column}.chain a+a{text-align:left}
+}
+@media(max-width:375px){.site{left:30%}nav{font-size:13px}main{padding-inline:5vw}}
+@media print{.sky,#stardust,.switches,nav,.chain,footer,body:before,body:after{display:none}main,.wrap{margin:0;padding:0;max-width:none;box-shadow:none;background:none;border:none}body,body *{background:white!important;color:black!important}}
+</style></head><body id="top" data-sky="blue-hour">
+<aside class="sky"><img src="/images/blue-hour.png" width="554" height="1200" alt="" fetchpriority="high"><a class="site" href="/" aria-label="Tensika 的博客小屋"><svg class="orbit" aria-hidden="true" viewBox="0 0 320 64" fill="none"><g stroke="currentColor" stroke-width=".8"><path d="M8 32H126M194 32H312M160 0V64M130 32H190" opacity=".55"/><circle cx="160" cy="32" r="19"/><circle cx="160" cy="32" r="25" stroke-dasharray="1 5"/><path d="m160 10 4 18 14 4-14 4-4 18-4-18-14-4 14-4Z" fill="currentColor"/><path d="m149 21 22 22m0-22-22 22"/><circle cx="119" cy="32" r="2"/><circle cx="201" cy="32" r="2"/></g></svg><span>Tensika</span><small>学习笔记</small></a></aside><div id="stardust" aria-hidden="true"></div><div class="switches" hidden><button id="spark" type="button" aria-label="星屑动画"><svg aria-hidden="true" class="i-stars" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 3q.7 8.3 8 9-7.3.7-8 9-.7-8.3-8-9 7.3-.7 8-9Zm9-1v6m-3-3h6m-3 12v4m-2-2h4"/></svg></button><button id="theme" type="button" aria-label="切换明暗"><svg aria-hidden="true" class="i-sun" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg aria-hidden="true" class="i-moon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 14.2A9 9 0 0 1 9.8 3.5a9 9 0 1 0 10.7 10.7Z"/></svg></button></div>
+<main><div class="wrap"><nav aria-label="文章分类"><a href="/">目录</a><a href="/tools/">工具使用</a><a href="/notes/">机器学习</a><a aria-current="page" href="/graphs/">图学习</a><a href="/papers/">论文阅读</a><a class="github" href="https://github.com/chenlan7064">GitHub ↗</a></nav><article><h1>用广度优先搜索查找全部先修课</h1><time datetime="2026-12-27">2026.12.27</time><div class="md"><p>把一门课的直接先修课写成列表，查一次就够了。要找出全部先修课，还得沿着列表往下查。麻烦在于，同一门课可能查到两次。</p>
+<p>下面从 <a href="https://github.com/chenlan7064/CourseGraphQA/blob/ad0c339fc08736733697a16effe99ae34e627189/courses.json">CourseGraphQA 的模拟课程表</a> 取出五门课。箭头从一门课指向它的先修课。</p>
+<p><img loading="lazy" decoding="async" loading="lazy" src="/images/course-bfs.svg" alt="知识图谱直接依赖数据结构，也能经数据库原理到达数据结构" /></p>
+<p>“知识图谱”直接依赖“数据结构”，经“数据库原理”也能走到“数据结构”。列课程清单时只需要写一次。如果还要附理由，我会保留较短的那条路径，读者少核对一层。</p>
+<h2 id="每次向外走一层"><a class="anchor" href="#每次向外走一层">#</a> 每次向外走一层</h2>
+<p>广度优先搜索（BFS）按边数从少到多访问节点。先把起点放进队列，每次从队首取出一条路径，再把新路径放到队尾。<code>deque</code> 是 Python 标准库里的双端队列，两头都能进出。</p>
+<p>沿用 <a href="/2026/12/27/2026-12-27-uv-windows/">uv 教程</a> 建好的 <code>ml-notes</code> 环境。把下面的代码保存为 <code>prereq.py</code>。</p>
+<pre class="shiki shiki-themes vitesse-light vitesse-dark" style="background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee" tabindex="0"><code class="language-python"><span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">from</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> collections </span><span style="color:#1E754F;--shiki-dark:#4D9375">import</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> deque</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">graph </span><span style="color:#999999;--shiki-dark:#666666">=</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#2993a3;--shiki-dark:#5eaab5">{</span></span>
+<span class="line"><span style="color:#B5695977;--shiki-dark:#C98A7D77">    "</span><span style="color:#B56959;--shiki-dark:#C98A7D">知识图谱</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">:</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#B56959;--shiki-dark:#C98A7D">数据结构</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">,</span><span style="color:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="color:#B56959;--shiki-dark:#C98A7D">数据库原理</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="color:#B5695977;--shiki-dark:#C98A7D77">    "</span><span style="color:#B56959;--shiki-dark:#C98A7D">数据库原理</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">:</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#B56959;--shiki-dark:#C98A7D">数据结构</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="color:#B5695977;--shiki-dark:#C98A7D77">    "</span><span style="color:#B56959;--shiki-dark:#C98A7D">数据结构</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">:</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#B56959;--shiki-dark:#C98A7D">程序设计</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">,</span><span style="color:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="color:#B56959;--shiki-dark:#C98A7D">离散数学</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="color:#B5695977;--shiki-dark:#C98A7D77">    "</span><span style="color:#B56959;--shiki-dark:#C98A7D">程序设计</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">:</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="color:#B5695977;--shiki-dark:#C98A7D77">    "</span><span style="color:#B56959;--shiki-dark:#C98A7D">离散数学</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">:</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#999999;--shiki-dark:#666666">,</span></span>
+<span class="line"><span style="color:#2993a3;--shiki-dark:#5eaab5">}</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#AB5959;--shiki-dark:#CB7676">def</span><span style="color:#59873A;--shiki-dark:#80A665"> prerequisites</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">start</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span><span style="color:#999999;--shiki-dark:#666666">:</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">    queue </span><span style="color:#999999;--shiki-dark:#666666">=</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> deque</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#a65e2b;--shiki-dark:#d4976c">[</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">start</span><span style="color:#a65e2b;--shiki-dark:#d4976c">]</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">    seen </span><span style="color:#999999;--shiki-dark:#666666">=</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#2993a3;--shiki-dark:#5eaab5">{</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">start</span><span style="color:#2993a3;--shiki-dark:#5eaab5">}</span></span>
+<span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">    while</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> queue</span><span style="color:#999999;--shiki-dark:#666666">:</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">        path </span><span style="color:#999999;--shiki-dark:#666666">=</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> queue</span><span style="color:#999999;--shiki-dark:#666666">.</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">popleft</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span></span>
+<span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">        for</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> course </span><span style="color:#1E754F;--shiki-dark:#4D9375">in</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> graph</span><span style="color:#2993a3;--shiki-dark:#5eaab5">[</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">path</span><span style="color:#1e754f;--shiki-dark:#4d9375">[</span><span style="color:#AB5959;--shiki-dark:#CB7676">-</span><span style="color:#2F798A;--shiki-dark:#4C9A91">1</span><span style="color:#1e754f;--shiki-dark:#4d9375">]</span><span style="color:#2993a3;--shiki-dark:#5eaab5">]</span><span style="color:#999999;--shiki-dark:#666666">:</span></span>
+<span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">            if</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> course </span><span style="color:#AB5959;--shiki-dark:#CB7676">in</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> seen</span><span style="color:#999999;--shiki-dark:#666666">:</span></span>
+<span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">                continue</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">            seen</span><span style="color:#999999;--shiki-dark:#666666">.</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">add</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">course</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">            route </span><span style="color:#999999;--shiki-dark:#666666">=</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> path </span><span style="color:#AB5959;--shiki-dark:#CB7676">+</span><span style="color:#999999;--shiki-dark:#666666"> </span><span style="color:#2993a3;--shiki-dark:#5eaab5">[</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">course</span><span style="color:#2993a3;--shiki-dark:#5eaab5">]</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">            queue</span><span style="color:#999999;--shiki-dark:#666666">.</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">append</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">route</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span></span>
+<span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">            yield</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> route</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#1E754F;--shiki-dark:#4D9375">for</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> route </span><span style="color:#1E754F;--shiki-dark:#4D9375">in</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE"> prerequisites</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#B56959;--shiki-dark:#C98A7D">知识图谱</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span><span style="color:#999999;--shiki-dark:#666666">:</span></span>
+<span class="line"><span style="color:#998418;--shiki-dark:#B8A965">    print</span><span style="color:#2993a3;--shiki-dark:#5eaab5">(</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#B56959;--shiki-dark:#C98A7D"> → </span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span><span style="color:#999999;--shiki-dark:#666666">.</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">join</span><span style="color:#1e754f;--shiki-dark:#4d9375">(</span><span style="color:#393A34;--shiki-dark:#DBD7CAEE">route</span><span style="color:#1e754f;--shiki-dark:#4d9375">)</span><span style="color:#2993a3;--shiki-dark:#5eaab5">)</span></span></code></pre>
+<p>在 PowerShell 里运行。</p>
+<pre class="shiki shiki-themes vitesse-light vitesse-dark" style="background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee" tabindex="0"><code class="language-powershell"><span class="line"><span style="color:#998418;--shiki-dark:#B8A965">Set-Location</span><span style="color:#B5695977;--shiki-dark:#C98A7D77"> "</span><span style="color:#999999;--shiki-dark:#666666">$</span><span style="color:#A65E2B;--shiki-dark:#C99076">HOME</span><span style="color:#B56959;--shiki-dark:#C98A7D">\ml-notes</span><span style="color:#B5695977;--shiki-dark:#C98A7D77">"</span></span>
+<span class="line"><span style="color:#393A34;--shiki-dark:#DBD7CAEE">uv run python prereq.py</span></span></code></pre>
+<pre class="shiki shiki-themes vitesse-light vitesse-dark" style="background-color:#ffffff;--shiki-dark-bg:#121212;color:#393a34;--shiki-dark:#dbd7caee" tabindex="0"><code class="language-text"><span class="line"><span>知识图谱 → 数据结构</span></span>
+<span class="line"><span>知识图谱 → 数据库原理</span></span>
+<span class="line"><span>知识图谱 → 数据结构 → 程序设计</span></span>
+<span class="line"><span>知识图谱 → 数据结构 → 离散数学</span></span></code></pre>
+<p>关键在 <code>seen.add(course)</code> 的位置。第一轮把两门直接先修课放进队列时，就记下它们。即使把第一行列表里的两门课交换位置，先展开“数据库原理”，也会跳过已经入队的“数据结构”。</p>
+<p>这里每条边都算一步，所以第一次发现某门课时，得到的就是一条最短路径。若有两条同样短的路，保留哪一条取决于列表顺序。</p>
+<h2 id="漏掉一门课"><a class="anchor" href="#漏掉一门课">#</a> 漏掉一门课</h2>
+<p>删掉输出的最后一行，前三条路径依然都能在图里找到。只检查相邻两门课有没有边，发现不了消失的“离散数学”。</p>
+<p><a href="https://github.com/chenlan7064/CourseGraphQA/blob/ad0c339fc08736733697a16effe99ae34e627189/engine.py">项目里的检索函数</a>负责找路径。<a href="https://github.com/chenlan7064/CourseGraphQA/blob/ad0c339fc08736733697a16effe99ae34e627189/test_verify.py">完整性测试</a>里的 <code>test_missing_path</code> 则故意从结果中拿掉一条，检查程序能否拒绝这份残缺的清单。这是我会给图查询多留的一项测试。</p>
+<p>邻接表也能用来<a href="/2026/12/27/2026-12-27-graph-neighbors/">做图上的消息传递</a>。那里关心邻居的值怎样传回来，同一节点沿不同路径传回的贡献都可能有用，不能直接照搬这里的去重规则。</p>
+</div></article><div class="chain"><a href="/2026/12/27/2026-12-27-study-order/"><small>下一篇</small>用拓扑排序安排先修课</a></div>
+<footer><a href="/">Tensika 的博客小屋</a><a href="#top">回到顶部 ↑</a></footer></div></main>
+<script>(function lights(){
+ const root=document.documentElement
+ const toggle=document.getElementById('spark'),theme=document.getElementById('theme')
+ const reduce=window.matchMedia('(prefers-reduced-motion: reduce)')
+ const field=document.getElementById('stardust')
+ const keep=(k,v)=>{try{localStorage.setItem(k,v)}catch{}}
+ let choice=null
+ try{choice=localStorage.getItem('tensika-stars')}catch{}
+ function mode(){
+  const lit=root.hasAttribute('data-light')
+  theme.title=lit?'切换到星夜':'切换到白昼'
+  theme.setAttribute('aria-label',theme.title)
+ }
+ function animate(){
+  const enabled=choice===null?!reduce.matches:choice==='on'
+  toggle.setAttribute('aria-pressed',String(enabled))
+  toggle.title=enabled?'暂停星屑':'开启星屑'
+  root.toggleAttribute('data-motion',enabled&&!document.hidden)
+ }
+ theme.onclick=()=>{
+  const lit=root.toggleAttribute('data-light')
+  keep('tensika-sky',lit?'day':'night')
+  mode()
+ }
+ toggle.onclick=()=>{
+  choice=toggle.getAttribute('aria-pressed')==='true'?'off':'on'
+  keep('tensika-stars',choice)
+  animate()
+ }
+ document.addEventListener('visibilitychange',animate)
+ reduce.addEventListener?.('change',()=>{choice=null;animate()})
+ const particles=document.createDocumentFragment()
+ for(let n=0;n<58;n++){
+  const s=document.createElement('i')
+  s.className=n<3?'meteor':n%5===0?'glint':'grain'
+  const time=n<3?16+n*3:12+(n*17%23)
+  s.style.cssText='--x:'+((n*73.4+19)%104).toFixed(1)+'%;--d:'+time+'s;--lag:-'+(n<3?[1.15,9,15][n]:(time*((n*37+13)%101)/101).toFixed(2))+'s;--r:'+(n%4+1)+'px;--s:'+(n%3+3)+'s'
+  particles.appendChild(s)
+ }
+ field.appendChild(particles)
+ for(const code of document.querySelectorAll('.md pre > code[class*="language-"]')){
+  const lang=code.className.match(/language-([a-z0-9]+)/i)?.[1]
+  if(!['python','powershell','bash','sql','java','shell'].includes(lang)||!navigator.clipboard?.writeText)continue
+  const block=document.createElement('div'),button=document.createElement('button')
+  const label=document.createElement('small'),pre=code.parentElement
+  block.className='sample'
+  label.textContent=lang==='powershell'?'PowerShell':lang
+  button.type='button'
+  button.textContent='复制'
+  button.setAttribute('aria-live','polite')
+  let clear
+  button.onclick=async()=>{
+   try{await navigator.clipboard.writeText(code.textContent);button.textContent='已复制'}
+   catch{button.textContent='请手动复制'}
+   clearTimeout(clear)
+   clear=setTimeout(()=>button.textContent='复制',1800)
+  }
+  pre.before(block)
+  block.append(label,button,pre)
+ }
+ mode()
+ animate()
+ document.querySelector('.switches').hidden=false
+})()</script></body></html>

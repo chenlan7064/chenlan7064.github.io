@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 322" width="750" height="403" role="img" aria-labelledby="title desc">
+<title id="title">同层的两门课也有先后要求</title>
+<desc id="desc">从图上的消息传递可以直接查到 Python 和评测。评测又依赖 Python。先学 Python，再学评测，最后学习消息传递。</desc>
+<defs>
+  <linearGradient id="night" x2="1" y2="1"><stop stop-color="#142c49"/><stop offset="1" stop-color="#091525"/></linearGradient>
+  <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#84c9ed"/></marker>
+  <marker id="warm" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#f5c989"/></marker>
+</defs>
+<rect x="1" y="1" width="598" height="320" rx="18" fill="url(#night)" stroke="#365272"/>
+<g font-family="Microsoft YaHei, PingFang SC, Noto Sans CJK SC, sans-serif" font-size="23" text-anchor="middle" fill="#e4f3ff">
+  <g fill="none" stroke="#84c9ed" stroke-width="2.3" marker-end="url(#arrow)">
+    <path d="M245 77L142 148"/><path d="M355 77L458 148"/>
+  </g>
+  <rect x="204" y="24" width="192" height="53" rx="13" stroke="#84c9ed" fill="#214e78"/>
+  <text x="300" y="59">消息传递</text>
+  <rect x="41" y="151" width="155" height="55" rx="12" stroke="#87b8da" fill="#162f49"/>
+  <rect x="404" y="151" width="155" height="55" rx="12" stroke="#87b8da" fill="#162f49"/>
+  <text x="118" y="186">Python</text><text x="481" y="186">评测</text>
+  <path d="M403 178H203" fill="none" stroke="#f5c989" stroke-width="2.6" marker-end="url(#warm)"/>
+  <text x="300" y="158" font-size="21" fill="#ffda9e">评测依赖 Python</text>
+  <path d="M35 235H565" fill="none" stroke="#32485d"/>
+  <g fill="#9ae0df" font-size="21"><text x="61" y="284">01</text><text x="264" y="284">02</text><text x="428" y="284">03</text></g>
+  <text x="136" y="284">Python</text><text x="327" y="284">评测</text><text x="511" y="284">消息传递</text>
+</g></svg>
