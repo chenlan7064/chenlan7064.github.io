@@ -1,7 +1,7 @@
 ---
 title: 用拓扑排序安排先修课
 date: 2026-12-27T09:15:43+08:00
-updated: 2026-12-28T09:22:50+08:00
+updated: 2026-12-30T07:19:43+08:00
 categories: 图学习
 series: 先修课查询
 position: 7
@@ -39,7 +39,7 @@ print(order)
 ['python', 'metrics', 'gnn']
 ```
 
-如果评测不再要求先学 Python，两门课就可以互换。为了让两种合法课表都能通过，我把下面的检查接在程序末尾。每读到一门课，先确认它的先修课都已出现。
+如果评测不再要求先学 Python，两门课就可以互换。我把下面的检查接在程序末尾。`done` 记录已学的课，`issuperset` 检查它是否包含当前课程的所有先修课。最后再核对有没有漏课。
 
 ```python
 done = set()
@@ -54,9 +54,30 @@ assert len(order) == len(done) == len(requires)
 
 只把评测的先修列表改回 `["python"]`，保留刚才手写的课表。再运行，同一份课表就会在第一门课报 `AssertionError: metrics`。
 
+## 用上篇的五门课排一次
+
+上篇打印的四条路径里找不到“数据库原理 → 数据结构”。搜索时，数据结构已经入队，没必要再走一遍。排课时如果也跳过这条边，数据库原理就可能被排在数据结构前面。
+
+把下面的代码接到上篇的 `prereq.py` 末尾，运行 `uv run python prereq.py`。先取每条路径的终点，再回原表 `graph` 查每门课的直接先修要求。
+
+```python
+from graphlib import TopologicalSorter
+
+target = "知识图谱"
+courses = [target]
+for route in prerequisites(target):
+    courses.append(route[-1])
+
+requires = {course: graph[course] for course in courses}
+order = list(TopologicalSorter(requires).static_order())
+print(" → ".join(order))
+```
+
+最后一行是“程序设计 → 离散数学 → 数据结构 → 数据库原理 → 知识图谱”。这里的箭头按学习顺序读。前两门课可以互换，后面三门的顺序已经由先修关系确定。
+
 ## 在项目里复现
 
-下载 [StudyPath 命令行版](https://github.com/chenlan7064/StudyPath/archive/c1e66b8fb8504ab645dc6435f4a88e0ea7316192.zip)，解压到 `ml-notes` 下面，在含 `study.py` 的子目录打开终端。若已安装可直接调用的 Python 3.12 或 3.13，也可以省略命令开头的 `uv run`。
+下载 [StudyPath 本文配套版（c1e66b8）](https://codeload.github.com/chenlan7064/StudyPath/zip/c1e66b8fb8504ab645dc6435f4a88e0ea7316192)，解压到 `ml-notes` 下面，在含 `study.py` 的子目录打开终端。若已安装可直接调用的 Python 3.12 或 3.13，也可以省略命令开头的 `uv run`。
 
 ```powershell
 uv run python study.py gnn
@@ -68,8 +89,8 @@ uv run python -m unittest -v
 
 加上 `--plan` 后，程序把 Python 排在第一位，下面却写着 `gnn → python`。这行箭头说明学 Python 的理由，沿着它读是从目标回看基础。实际学习时按左边的序号走。
 
-下载包里有 17 项测试。上面手动排错的例子，在[测试文件](https://github.com/chenlan7064/StudyPath/blob/c1e66b8fb8504ab645dc6435f4a88e0ea7316192/test_plan.py)里对应 `test_reversed_search_order_is_not_a_schedule`。
+[项目测试](https://github.com/chenlan7064/StudyPath/blob/c1e66b8fb8504ab645dc6435f4a88e0ea7316192/test_plan.py)中的 `test_reversed_search_order_is_not_a_schedule` 用原课表同时检查学习顺序和到 Python 的最短路径。前面的手写课表则用来验证，去掉评测对 Python 的依赖后，两种顺序都能通过检查。
 
-[项目代码](https://github.com/chenlan7064/StudyPath/blob/c1e66b8fb8504ab645dc6435f4a88e0ea7316192/study.py)保留了两种结果。BFS 给出一条最短的依赖路径，拓扑排序考虑选中范围内的每一条依赖。
+在 [study.py](https://github.com/chenlan7064/StudyPath/blob/c1e66b8fb8504ab645dc6435f4a88e0ea7316192/study.py) 的 `build_plan` 里可以看到，程序用搜索结果选课，再从目录读取每门课的先修列表。
 
-[新版 StudyPath](https://github.com/chenlan7064/StudyPath/tree/998f6ca4e8ec765f0dfd189c494af3b6f496e7f6) 在计划末尾列出了第一项练习。用这个版本运行最后一条命令，会看到 20 项测试。
+本文配套版有 17 项测试。[列出首项练习的版本（998f6ca）](https://github.com/chenlan7064/StudyPath/tree/998f6ca4e8ec765f0dfd189c494af3b6f496e7f6)有 20 项。
